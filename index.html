@@ -172,6 +172,13 @@
       .legend { justify-content: flex-start; margin-top: 8px; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  
+    .model-boundary {
+      margin: .75rem 0 1rem; padding: .75rem 1rem; border: 1px solid var(--line-strong);
+      border-inline-start: 3px solid var(--amber); border-radius: .5rem;
+    }
+    .model-boundary strong { color: var(--amber); }
+    .model-boundary p { margin: .35rem 0 0; font-size: .875rem; }
   </style>
 </head>
 <body>
@@ -253,6 +260,12 @@
               <button class="year-button" data-year="2036" aria-pressed="false">2036</button>
             </div>
           </div>
+
+          <aside class="model-boundary" id="interpolationBoundary" hidden aria-labelledby="boundaryTitle">
+            <strong id="boundaryTitle">部分输入超出本工具的插值范围</strong>
+            <p id="boundaryInputs"></p>
+            <p id="boundaryEffects"></p>
+          </aside>
 
           <div class="metrics">
             <div class="metric" data-tone="good"><span class="label">GDP 高于无 AI 路径</span><strong id="gdpMetric">+8.3%</strong><small id="gdpFoot">2030 预设校准值</small></div>
@@ -351,7 +364,7 @@
   <script src="model.js"></script>
   <script>
     (() => {
-      const { presets, presetKeys, calculate } = globalThis.ScenarioModel;
+      const { presets, presetKeys, calculate, interpolationLimits } = globalThis.ScenarioModel;
       const $ = id => document.getElementById(id);
       const inputs = ['capability','adoption','productivity','automation','reinstatement','reemployment','momentum'];
       let resultYear = 2030;
@@ -366,9 +379,31 @@
         return Object.fromEntries(inputs.map(id => [id, Number($(id).value)]));
       }
 
+      function updateBoundary(v) {
+        const limits = interpolationLimits(v);
+        $('interpolationBoundary').hidden = limits.length === 0;
+        if (!limits.length) {
+          $('boundaryInputs').textContent = '';
+          $('boundaryEffects').textContent = '';
+          return;
+        }
+
+        const show = (n, key) => key === 'reemployment' ? `${n} 个月` : `${n}%`;
+        $('boundaryInputs').textContent = limits.map(({key,value,used,min,max}) =>
+          `${document.querySelector('label[for="' + key + '"]').textContent}：${show(value,key)}（插值范围 ${show(min,key)} 至 ${show(max,key)}，按 ${show(used,key)} 计）`
+        ).join('；') + '。';
+
+        const effects = limits.some(limit => limit.affectsGrowth)
+          ? 'GDP、失业、就业、工资和劳动收入份额'
+          : '失业、就业、工资和劳动收入份额';
+        const scope = resultYear === 2036 ? '2036 外推沿用 2030 宏观插值结果。' : '';
+        $('boundaryEffects').textContent = `${scope}只把上述输入往边界外调，相关指标（${effects}）不会因这一步再变；若只超出自动化、新任务或再就业的范围，GDP 不受这些输入影响。任务触达与净替代另算，仍可能变化。这是模型边界，不是现实结论。`;
+      }
+
       function updateOutputs() {
         const v = read();
         const r = calculate(v);
+        updateBoundary(v);
         const o = resultYear === 2030 ? r.at2030 : r.at2036;
         $('gdpMetric').textContent = fmt(o.gdp,true);
         $('unemploymentMetric').textContent = fmt(o.unemp);

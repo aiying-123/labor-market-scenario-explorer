@@ -73,5 +73,20 @@ function calculate(v) {
   return { at2030, at2036, growthSeverity, laborSeverity, presetName, isExact: presetName !== null };
 }
 
-return {presets, presetKeys, calculate};
+function interpolationLimits(v) {
+  return presetKeys.flatMap(key => {
+    const min = Math.min(presets.modest[key], presets.extreme[key]);
+    const max = Math.max(presets.modest[key], presets.extreme[key]);
+    const value = v[key];
+    if (value >= min && value <= max) return [];
+    if (!Number.isFinite(value)) return [];
+    return [{
+      key, value, min, max, used: value < min ? min : max,
+      // The labor index uses both the growth and the disruption indices.
+      affectsGrowth: ['capability','adoption','productivity'].includes(key)
+    }];
+  });
+}
+
+return {presets, presetKeys, calculate, interpolationLimits};
 });

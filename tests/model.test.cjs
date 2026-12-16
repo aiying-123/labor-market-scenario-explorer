@@ -39,3 +39,22 @@ test('task arithmetic, missing parameter handling, and deterministic custom scen
   assert.deepEqual(r,calculate(JSON.parse(JSON.stringify(v))));
   assert.throws(() => calculate({...v,adoption:NaN}),/adoption/);
 });
+
+test('interpolation limits report actual and applied values on both sides, without changing calculations', () => {
+  const {interpolationLimits} = require('../model.js');
+  const v = input('substantial');
+  for (const key of Object.keys(presets)) assert.deepEqual(interpolationLimits(input(key)),[]);
+  assert.deepEqual(interpolationLimits({...v, capability:62, adoption:5, reemployment:36}), [
+    {key:'capability',value:62,min:20,max:50,used:50,affectsGrowth:true},
+    {key:'adoption',value:5,min:20,max:60,used:20,affectsGrowth:true},
+    {key:'reemployment',value:36,min:3,max:13,used:13,affectsGrowth:false}
+  ]);
+  assert.deepEqual(interpolationLimits({...v, reinstatement:100}), [
+    {key:'reinstatement',value:100,min:0,max:50,used:50,affectsGrowth:false}
+  ]);
+  assert.deepEqual(interpolationLimits({...v, momentum:100}), []);
+  const a=calculate({...v,capability:50}).at2030, b=calculate({...v,capability:62}).at2030;
+  assert.equal(a.gdp,b.gdp);
+  assert.equal(a.unemp,b.unemp);
+  assert.notEqual(a.taskShare,b.taskShare);
+});
