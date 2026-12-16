@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "modelVersion": "1.1.0",
+  "selectedYear": 2036,
+  "inputs": {
+    "capability": 50,
+    "adoption": 60,
+    "productivity": 123,
+    "automation": 90,
+    "reinstatement": 0,
+    "reemployment": 13,
+    "momentum": 100
+  },
+  "results": {
+    "at2030": {
+      "gdp": 32.4,
+      "growth": 15.4,
+      "unemp": 11.9,
+      "cogEmp": -21.5,
+      "laborShare": 45.2,
+      "cogWage": -11.5,
+      "otherWage": 33.6,
+      "taskShare": 30,
+      "netAuto": 27
+    },
+    "at2036": {
+      "gdp": 73.90439999999998,
+      "growth": 15.4,
+      "unemp": 18.023600000000002,
+      "cogEmp": -42.269000000000005,
+      "laborShare": 35.565200000000004,
+      "cogWage": -17.779,
+      "otherWage": 62.5296,
+      "taskShare": 62.4,
+      "netAuto": 45
+    },
+    "growthSeverity": 1,
+    "laborSeverity": 1,
+    "presetName": "extreme",
+    "isExact": true
+  }
+}

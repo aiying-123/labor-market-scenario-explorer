@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="description" content="调节 AI 能力、采用、自动化与劳动力再配置假设，探索 2026–2036 年美国经济与劳动力市场的多种可能路径。" />
+  <title>2026–2036 劳动力市场与经济情景探索器</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070b14;
+      --panel: rgba(17, 25, 40, .78);
+      --panel-2: #101827;
+      --line: rgba(167, 188, 220, .15);
+      --line-strong: rgba(167, 188, 220, .26);
+      --text: #f3f7fc;
+      --muted: #9ba9bd;
+      --cyan: #62d9ff;
+      --blue: #6b8cff;
+      --lime: #a6efb2;
+      --amber: #ffd27a;
+      --rose: #ff8d9a;
+      --violet: #bda8ff;
+      --radius: 18px;
+      --shadow: 0 24px 80px rgba(0,0,0,.28);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(circle at 12% -4%, rgba(51, 104, 209, .22), transparent 29rem),
+        radial-gradient(circle at 90% 8%, rgba(83, 217, 255, .10), transparent 25rem),
+        var(--bg);
+      color: var(--text);
+      font: 16px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--cyan); text-underline-offset: 3px; }
+    a:hover { color: #a7ecff; }
+    .shell { width: min(1480px, calc(100% - 32px)); margin: 0 auto; padding: 24px 0 72px; }
+    .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+    .eyebrow { margin: 0 0 5px; color: var(--cyan); font-size: .78rem; font-weight: 760; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; max-width: 980px; font-size: clamp(1.65rem, 3vw, 2.65rem); line-height: 1.15; letter-spacing: -.04em; }
+    .subhead { margin: 10px 0 0; max-width: 850px; color: var(--muted); font-size: .98rem; }
+    .status { flex: none; display: inline-flex; gap: 8px; align-items: center; padding: 8px 11px; border: 1px solid var(--line); border-radius: 999px; color: #c6d1df; background: rgba(10,16,27,.7); font-size: .78rem; }
+    .status i { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px rgba(166,239,178,.10); }
+    .workspace { display: grid; grid-template-columns: minmax(290px, 360px) minmax(0,1fr); gap: 16px; align-items: start; }
+    .panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); backdrop-filter: blur(18px); }
+    .controls { position: sticky; top: 14px; padding: 18px; max-height: calc(100vh - 28px); overflow: auto; }
+    .section-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 11px; color: #d9e3ef; font-size: .88rem; font-weight: 730; }
+    .section-label span:last-child { color: var(--muted); font-size: .72rem; font-weight: 540; }
+    .presets { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-bottom: 18px; }
+    .preset { border: 1px solid var(--line); border-radius: 11px; background: #0c1320; padding: 9px 5px; cursor: pointer; font-size: .82rem; transition: .18s ease; }
+    .preset:hover { border-color: rgba(98,217,255,.45); transform: translateY(-1px); }
+    .preset[aria-pressed="true"] { border-color: var(--cyan); background: rgba(58,153,196,.15); box-shadow: inset 0 0 0 1px rgba(98,217,255,.18); }
+    .control-group { padding: 13px 0; border-top: 1px solid var(--line); }
+    .control-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .control-head label { font-size: .88rem; font-weight: 670; }
+    .control-value { color: var(--cyan); font-variant-numeric: tabular-nums; font-weight: 740; }
+    .control-note { margin: 5px 0 9px; color: var(--muted); font-size: .76rem; line-height: 1.42; }
+    input[type="range"] { width: 100%; height: 28px; margin: 0; accent-color: var(--cyan); cursor: pointer; }
+    .range-ends { display: flex; justify-content: space-between; color: #6f7e93; font-size: .68rem; }
+    .extension { margin-top: 11px; padding: 13px; border: 1px solid rgba(255,210,122,.22); border-radius: 13px; background: rgba(255,196,76,.055); }
+    .extension .section-label { color: var(--amber); margin-bottom: 2px; }
+    .main { min-width: 0; display: grid; gap: 16px; }
+    .summary { padding: 20px; overflow: hidden; position: relative; }
+    .summary::after { content: ""; position: absolute; width: 330px; height: 330px; right: -190px; top: -210px; border: 1px solid rgba(98,217,255,.17); border-radius: 50%; box-shadow: 0 0 0 48px rgba(98,217,255,.025), 0 0 0 96px rgba(107,140,255,.02); pointer-events: none; }
+    .scenario-head { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; position: relative; z-index: 1; }
+    .scenario-kicker { margin: 0 0 3px; color: var(--muted); font-size: .75rem; }
+    .scenario-title { margin: 0; font-size: clamp(1.2rem, 2vw, 1.7rem); letter-spacing: -.025em; }
+    .scenario-desc { margin: 6px 0 0; color: #b7c4d6; max-width: 760px; font-size: .9rem; }
+    .year-toggle { display: inline-flex; padding: 4px; gap: 4px; border: 1px solid var(--line); border-radius: 12px; background: #0a101a; flex: none; }
+    .year-button { border: 0; border-radius: 8px; padding: 7px 10px; background: transparent; color: var(--muted); cursor: pointer; font-size: .8rem; }
+    .year-button[aria-pressed="true"] { background: #1c2b43; color: white; }
+    .metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 9px; margin-top: 17px; position: relative; z-index: 1; }
+    .metric { min-height: 110px; padding: 13px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(145deg,rgba(19,30,48,.92),rgba(11,17,29,.9)); }
+    .metric .label { color: var(--muted); font-size: .72rem; }
+    .metric strong { display: block; margin-top: 6px; font-size: clamp(1.25rem,2.2vw,1.85rem); line-height: 1.08; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+    .metric small { display: block; margin-top: 7px; color: #8998ad; font-size: .69rem; line-height: 1.32; }
+    .metric[data-tone="good"] strong { color: var(--lime); }
+    .metric[data-tone="risk"] strong { color: var(--rose); }
+    .metric[data-tone="warn"] strong { color: var(--amber); }
+    .metric[data-tone="info"] strong { color: var(--cyan); }
+    .evidence-strip { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 13px; }
+    .tag { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 9px; color: #aebcce; background: rgba(9,14,23,.55); font-size: .69rem; }
+    .tag b { color: var(--text); }
+    .viz-grid { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(280px,.8fr); gap: 16px; }
+    .chart-card, .distribution { padding: 18px; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; margin-bottom: 12px; }
+    .card-head h2, .explain h2, .audit h2 { margin: 0; font-size: 1rem; letter-spacing: -.01em; }
+    .card-head p { margin: 3px 0 0; color: var(--muted); font-size: .74rem; }
+    .legend { display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; color: var(--muted); font-size: .7rem; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .legend i { width: 16px; height: 2px; background: var(--cyan); }
+    .legend span:nth-child(2) i { background: var(--rose); }
+    .legend span:nth-child(3) i { background: var(--amber); }
+    .chart-wrap { width: 100%; height: 280px; }
+    #timelineChart { width: 100%; height: 100%; overflow: visible; }
+    .axis-label { fill: #738299; font-size: 11px; }
+    .gridline { stroke: rgba(167,188,220,.12); stroke-width: 1; }
+    .line-gdp, .line-unemp, .line-labor { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .line-gdp { stroke: var(--cyan); }
+    .line-unemp { stroke: var(--rose); }
+    .line-labor { stroke: var(--amber); }
+    .area-gdp { fill: url(#gdpGradient); }
+    .crosshair { stroke: rgba(255,255,255,.22); stroke-dasharray: 3 5; }
+    .dot { stroke: #07101a; stroke-width: 2; }
+    .dist-block { margin: 13px 0 17px; }
+    .dist-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 6px; font-size: .78rem; }
+    .dist-row span:last-child { font-variant-numeric: tabular-nums; color: #cdd8e6; }
+    .bar { height: 10px; border-radius: 999px; overflow: hidden; background: #080d16; border: 1px solid var(--line); }
+    .bar > i { display: block; height: 100%; border-radius: inherit; transition: width .22s ease; }
+    .bar.cognitive > i { background: linear-gradient(90deg,var(--blue),var(--violet)); }
+    .bar.other > i { background: linear-gradient(90deg,#3fba9d,var(--lime)); }
+    .bar.capital > i { background: linear-gradient(90deg,#d98a52,var(--amber)); }
+    .delta-note { margin-top: 18px; padding: 11px 12px; border-left: 2px solid var(--blue); background: rgba(107,140,255,.07); color: #aebbd0; font-size: .75rem; }
+    .explain, .audit { padding: 19px; }
+    .mechanism { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 8px; margin-top: 14px; }
+    .step { position: relative; padding: 13px 12px; min-height: 92px; border: 1px solid var(--line); border-radius: 13px; background: #0c1320; }
+    .step:not(:last-child)::after { content: "›"; position: absolute; right: -8px; top: 34px; z-index: 2; color: var(--cyan); font-size: 1.15rem; }
+    .step b { display: block; margin-bottom: 5px; font-size: .78rem; }
+    .step span { color: var(--muted); font-size: .7rem; line-height: 1.4; }
+    .audit-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 9px; margin-top: 14px; }
+    .audit-item { border: 1px solid var(--line); border-radius: 13px; padding: 13px; background: #0b121e; }
+    .audit-item .badge { display: inline-block; margin-bottom: 8px; padding: 3px 7px; border-radius: 999px; font-size: .64rem; font-weight: 750; }
+    .audit-item:nth-child(1) .badge { background: rgba(166,239,178,.12); color: var(--lime); }
+    .audit-item:nth-child(2) .badge { background: rgba(98,217,255,.12); color: var(--cyan); }
+    .audit-item:nth-child(3) .badge { background: rgba(255,210,122,.12); color: var(--amber); }
+    .audit-item:nth-child(4) .badge { background: rgba(255,141,154,.12); color: var(--rose); }
+    .audit-item b { display: block; font-size: .8rem; }
+    .audit-item p { margin: 6px 0 0; color: var(--muted); font-size: .71rem; }
+    details { margin-top: 13px; border: 1px solid var(--line); border-radius: 13px; background: #0b121e; }
+    summary { cursor: pointer; padding: 13px; font-size: .82rem; font-weight: 700; }
+    .details-body { padding: 0 14px 14px; color: #aebbd0; font-size: .76rem; }
+    .details-body ul { margin: 8px 0; padding-left: 18px; }
+    .details-body li + li { margin-top: 6px; }
+    .source-list { display: grid; gap: 7px; margin-top: 10px; }
+    .source-list a { display: block; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.018); text-decoration: none; }
+    .source-list small { display: block; color: var(--muted); }
+    footer { margin-top: 16px; color: #728197; font-size: .7rem; text-align: center; }
+    @media (max-width: 1080px) {
+      .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .viz-grid { grid-template-columns: 1fr; }
+      .mechanism { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .step:nth-child(3)::after { display: none; }
+      .audit-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width: 780px) {
+      .shell { width: min(100% - 20px, 720px); padding-top: 16px; }
+      .topbar { display: block; }
+      .status { margin-top: 13px; }
+      .workspace { grid-template-columns: 1fr; }
+      .controls { position: static; max-height: none; }
+      .scenario-head { display: block; }
+      .year-toggle { margin-top: 14px; }
+      .mechanism { grid-template-columns: 1fr; }
+      .step:not(:last-child)::after { display: none; }
+      .chart-wrap { height: 250px; }
+    }
+    @media (max-width: 480px) {
+      .shell { width: min(100% - 14px, 450px); }
+      .summary, .chart-card, .distribution, .explain, .audit, .controls { padding: 15px; }
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .metric { min-height: 102px; }
+      .metric strong { font-size: 1.25rem; }
+      .audit-grid { grid-template-columns: 1fr; }
+      .card-head { display: block; }
+      .legend { justify-content: flex-start; margin-top: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Scenario Lab · V1.1</p>
+        <h1>2026–2036 劳动力市场与经济情景探索器</h1>
+        <p class="subhead">改变关键假设，观察增长、岗位迁移、失业、工资与分配如何共同变化。它比较“如果……那么……”，不预测哪条路径必然发生。</p>
+      </div>
+      <div class="status"><i></i> 2030 校准 · 2036 压力测试</div>
+    </header>
+
+    <div class="workspace">
+      <aside class="panel controls" aria-label="情景参数">
+        <div class="section-label"><span>快速选择</span><span>2030 论文锚点</span></div>
+        <div class="presets" role="group" aria-label="情景预设">
+          <button class="preset" data-preset="modest" aria-pressed="false">温和</button>
+          <button class="preset" data-preset="substantial" aria-pressed="true">显著</button>
+          <button class="preset" data-preset="extreme" aria-pressed="false">极端</button>
+        </div>
+
+        <div class="control-group">
+          <div class="control-head"><label for="capability">AI 可胜任的知识任务</label><output class="control-value" id="capabilityOut">30%</output></div>
+          <p class="control-note">到 2030 年，AI 能达到熟练专业人士水平的知识工作份额。</p>
+          <input id="capability" type="range" min="10" max="62" value="30" step="1" />
+          <div class="range-ends"><span>10%</span><span>62%</span></div>
+        </div>
+        <div class="control-group">
+          <div class="control-head"><label for="adoption">实际采用</label><output class="control-value" id="adoptionOut">40%</output></div>
+          <p class="control-note">在 AI 已能胜任的任务中，企业和劳动者持续使用它的比例。</p>
+          <input id="adoption" type="range" min="5" max="90" value="40" step="1" />
+          <div class="range-ends"><span>5%</span><span>90%</span></div>
+        </div>
+        <div class="control-group">
+          <div class="control-head"><label for="productivity">单任务生产率增益</label><output class="control-value" id="productivityOut">57%</output></div>
+          <p class="control-note">AI 介入一个适配任务后，该任务产出效率提升的幅度。</p>
+          <input id="productivity" type="range" min="10" max="123" value="57" step="1" />
+          <div class="range-ends"><span>+10%</span><span>+123%</span></div>
+        </div>
+        <div class="control-group">
+          <div class="control-head"><label for="automation">自动化占 AI 使用</label><output class="control-value" id="automationOut">75%</output></div>
+          <p class="control-note">AI 独立执行、替代原劳动投入的比例；其余为增强人类工作。</p>
+          <input id="automation" type="range" min="20" max="95" value="75" step="1" />
+          <div class="range-ends"><span>偏增强</span><span>偏替代</span></div>
+        </div>
+        <div class="control-group">
+          <div class="control-head"><label for="reinstatement">新任务补回率</label><output class="control-value" id="reinstatementOut">25%</output></div>
+          <p class="control-note">每自动化一批旧任务，新增由人执行的知识任务占其比例。</p>
+          <input id="reinstatement" type="range" min="0" max="100" value="25" step="1" />
+          <div class="range-ends"><span>0%</span><span>100%</span></div>
+        </div>
+        <div class="control-group">
+          <div class="control-head"><label for="reemployment">跨职业再就业时间</label><output class="control-value" id="reemploymentOut">6 个月</output></div>
+          <p class="control-note">被替代劳动者转入其他职业所需的平均时间，代表再配置摩擦。</p>
+          <input id="reemployment" type="range" min="1" max="36" value="6" step="1" />
+          <div class="range-ends"><span>1 个月</span><span>36 个月</span></div>
+        </div>
+
+        <div class="extension">
+          <div class="section-label"><span>2031–2036 外推</span><span>假设</span></div>
+          <p class="control-note">原论文止于 2030。这里控制关键影响在此后六年继续释放的强度。</p>
+          <div class="control-head"><label for="momentum">后续动量</label><output class="control-value" id="momentumOut">35%</output></div>
+          <input id="momentum" type="range" min="0" max="100" value="35" step="5" />
+          <div class="range-ends"><span>最低延伸动量</span><span>最高延伸动量</span></div>
+        </div>
+      </aside>
+
+      <section class="main" aria-live="polite">
+        <article class="panel summary">
+          <div class="scenario-head">
+            <div>
+              <p class="scenario-kicker" id="scenarioKicker">正在加载情景参数</p>
+              <h2 class="scenario-title" id="scenarioTitle">显著变化：增长加速，再配置压力上升</h2>
+              <p class="scenario-desc" id="scenarioDesc">AI 进入相当一部分知识任务，自动化多于增强。经济总量更大，但知识岗位与工资承压，资本取得更大份额。</p>
+            </div>
+            <div class="year-toggle" role="group" aria-label="结果年份">
+              <button class="year-button" data-year="2030" aria-pressed="true">2030</button>
+              <button class="year-button" data-year="2036" aria-pressed="false">2036</button>
+            </div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric" data-tone="good"><span class="label">GDP 高于无 AI 路径</span><strong id="gdpMetric">+8.3%</strong><small id="gdpFoot">2030 预设校准值</small></div>
+            <div class="metric" data-tone="risk"><span class="label">总体失业率</span><strong id="unemploymentMetric">4.6%</strong><small id="unemploymentFoot">无 AI 基线 3.8%</small></div>
+            <div class="metric" data-tone="risk"><span class="label">知识岗位变化</span><strong id="employmentMetric">−3.9%</strong><small>相对 2026 年中</small></div>
+            <div class="metric" data-tone="warn"><span class="label">劳动收入份额</span><strong id="laborShareMetric">56.1%</strong><small id="laborShareFoot">无 AI 基线 60.0%</small></div>
+            <div class="metric" data-tone="info"><span class="label">知识岗位工资</span><strong id="cognitiveWageMetric">−0.3%</strong><small>相对无 AI 路径</small></div>
+            <div class="metric" data-tone="good"><span class="label">其他岗位工资</span><strong id="otherWageMetric">+5.9%</strong><small>相对无 AI 路径</small></div>
+            <div class="metric" data-tone="info"><span class="label">AI 实际触达任务</span><strong id="taskMetric">12.0%</strong><small>能力范围 × 采用比例</small></div>
+            <div class="metric" data-tone="warn"><span class="label">净替代任务</span><strong id="netAutomationMetric">6.8%</strong><small>扣除新增人类任务后</small></div>
+          </div>
+          <div class="evidence-strip">
+            <button class="year-button" type="button" id="exportScenario">导出情景 JSON</button>
+            <span class="tag"><b>论文来源</b> 基线假设与 2030 情景结果</span>
+            <span class="tag"><b>推断</b> 自定义参数的插值结果</span>
+            <span class="tag"><b>假设</b> 2031–2036 延伸路径</span>
+          </div>
+        </article>
+
+        <div class="viz-grid">
+          <article class="panel chart-card">
+            <div class="card-head">
+              <div><h2>系统路径</h2><p>示意路径：GDP 用百分比，失业与劳动份额差用百分点；不可直接比较量级</p></div>
+              <div class="legend"><span><i></i>GDP 增量</span><span><i></i>失业增量</span><span><i></i>劳动份额下降</span></div>
+            </div>
+            <div class="chart-wrap"><svg id="timelineChart" viewBox="0 0 760 280" role="img" aria-label="2026 至 2036 年示意路径图：GDP 百分比、失业与劳动份额差百分点"></svg></div>
+          </article>
+
+          <article class="panel distribution">
+            <div class="card-head"><div><h2>谁得到增长</h2><p id="distributionYear">2030 年收入分配与工资分化</p></div></div>
+            <div class="dist-block">
+              <div class="dist-row"><span>劳动收入份额</span><span id="laborShareBarText">56.1%</span></div>
+              <div class="bar cognitive"><i id="laborShareBar" style="width:56.1%"></i></div>
+            </div>
+            <div class="dist-block">
+              <div class="dist-row"><span>资本收入份额</span><span id="capitalShareBarText">43.9%</span></div>
+              <div class="bar capital"><i id="capitalShareBar" style="width:43.9%"></i></div>
+            </div>
+            <div class="dist-block">
+              <div class="dist-row"><span>知识岗位工资偏离</span><span id="cogDeltaText">−0.3%</span></div>
+              <div class="bar cognitive"><i id="cogWageBar" style="width:49.7%"></i></div>
+            </div>
+            <div class="dist-block">
+              <div class="dist-row"><span>其他岗位工资偏离</span><span id="otherDeltaText">+5.9%</span></div>
+              <div class="bar other"><i id="otherWageBar" style="width:55.9%"></i></div>
+            </div>
+            <p class="delta-note" id="distributionNote">总量增长不等于劳动者同比例受益。当前参数下，资本份额上升，知识岗位工资与其他岗位工资开始分化。</p>
+          </article>
+        </div>
+
+        <article class="panel explain">
+          <div class="card-head"><div><h2>结果怎样生成</h2><p>把输入、机制、输出分开；箭头表示模型中的作用方向，不表示现实中只有一条因果链</p></div></div>
+          <div class="mechanism">
+            <div class="step"><b>1 · 能力边界</b><span>AI 能胜任多少知识任务，定义可能受影响的任务集合。</span></div>
+            <div class="step"><b>2 · 采用扩散</b><span>能力只有进入企业流程，才转成实际生产率和岗位冲击。</span></div>
+            <div class="step"><b>3 · 增强或替代</b><span>增强保留劳动投入；自动化把任务转向资本执行。</span></div>
+            <div class="step"><b>4 · 再配置摩擦</b><span>新任务与跨职业就业速度，决定冲击沉淀为多少失业。</span></div>
+            <div class="step"><b>5 · 外部结算</b><span>GDP、招聘、工资和收入份额的真实数据决定哪条情景更接近现实。</span></div>
+          </div>
+        </article>
+
+        <article class="panel audit">
+          <div class="card-head"><div><h2>证据与边界</h2><p>不把情景当预测，不把模型输出当已发生事实</p></div></div>
+          <div class="audit-grid">
+            <div class="audit-item"><span class="badge">来源</span><b>可核对的来源</b><p>三组 2030 宏观结果来自论文情景，并非已经发生的事实。ILO 的职业暴露指标也不等于失业。</p></div>
+            <div class="audit-item"><span class="badge">推断 I</span><b>本工具计算</b><p>自定义参数使用本工具的加权分段插值，未运行论文模型。任务触达和净替代是本工具的计算指标。</p></div>
+            <div class="audit-item"><span class="badge">假设 H</span><b>待现实检验</b><p>2030 后动量、能力扩散、自动化比例、新任务补回率及再就业摩擦。</p></div>
+            <div class="audit-item"><span class="badge">边界 B</span><b>未纳入模型</b><p>政策应对、经济周期、总需求与金融反馈、快速机器人化、灾难性风险及地区差异。</p></div>
+          </div>
+          <details>
+            <summary>查看计算口径与停止条件</summary>
+            <div class="details-body">
+              <ul>
+                <li>“AI 实际触达任务” = 可胜任任务份额 × 实际采用率；“净替代任务”再乘自动化率与（1 − 新任务补回率）。</li>
+                <li>GDP 结果由能力、采用、生产率组成的增长强度在温和—显著—极端锚点之间插值；劳动结果同时加入自动化、新任务与再就业摩擦。</li>
+                <li>2036 不是 Anthropic 结果，而是把 2030 输出按“后续动量”衰减延伸的压力测试。它不包括二阶需求崩塌或政策对冲，因此不能用于点预测。</li>
+                <li>停止条件：当输入超过证据范围、结论需要职业/地区/国家级精度，或要据此进行高成本不可逆决策时，停止使用本 V1，转向专门数据与结构模型。</li>
+              </ul>
+            </div>
+          </details>
+          <details>
+            <summary>来源</summary>
+            <div class="details-body source-list">
+              <a href="https://www.anthropic.com/institute/econ-scenarios" target="_blank" rel="noreferrer">Anthropic · Scenarios for our Economic Future<small>交互页面与 V1 说明，2026-09</small></a>
+              <a href="https://www-cdn.anthropic.com/files/4zrzovbb/website/cf58f84d46a4a76bf5a5b039ac695fba6b80041c.pdf" target="_blank" rel="noreferrer">Korinek et al. · Economic Scenarios for Transformative AI<small>技术论文与表 1、表 3、表 4，2026-09</small></a>
+              <a href="https://www.ilo.org/publications/generative-ai-and-jobs-refined-global-index-occupational-exposure" target="_blank" rel="noreferrer">ILO · Generative AI and Jobs: A Refined Global Index<small>全球职业暴露测量，2025-05</small></a>
+              <a href="https://www.imf.org/en/Blogs/Articles/2024/01/14/ai-will-transform-the-global-economy-lets-make-sure-it-benefits-humanity" target="_blank" rel="noreferrer">IMF · AI and the Global Economy<small>全球就业暴露与分配风险基线，2024-01</small></a>
+            </div>
+          </details>
+        </article>
+      </section>
+    </div>
+    <footer>独立发布候选 · 模型版本 1.1 · 情景是条件化推演，不附概率，不替代经济预测或个人职业决策。</footer>
+  </main>
+
+  <script src="model.js"></script>
+  <script>
+    (() => {
+      const { presets, presetKeys, calculate } = globalThis.ScenarioModel;
+      const $ = id => document.getElementById(id);
+      const inputs = ['capability','adoption','productivity','automation','reinstatement','reemployment','momentum'];
+      let resultYear = 2030;
+      let activePreset = 'substantial';
+
+      const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
+      const lerp = (a,b,t) => a + (b-a)*t;
+      const smooth = t => t*t*(3-2*t);
+      const fmt = (x,signed=false) => `${signed && x>0 ? '+' : x<0 ? '−' : ''}${Math.abs(x).toFixed(1)}%`;
+
+      function read() {
+        return Object.fromEntries(inputs.map(id => [id, Number($(id).value)]));
+      }
+
+      function updateOutputs() {
+        const v = read();
+        const r = calculate(v);
+        const o = resultYear === 2030 ? r.at2030 : r.at2036;
+        $('gdpMetric').textContent = fmt(o.gdp,true);
+        $('unemploymentMetric').textContent = fmt(o.unemp);
+        $('employmentMetric').textContent = fmt(o.cogEmp,true);
+        $('laborShareMetric').textContent = fmt(o.laborShare);
+        $('cognitiveWageMetric').textContent = fmt(o.cogWage,true);
+        $('otherWageMetric').textContent = fmt(o.otherWage,true);
+        $('taskMetric').textContent = fmt(o.taskShare);
+        $('netAutomationMetric').textContent = fmt(o.netAuto);
+        $('gdpFoot').textContent = resultYear === 2030 && r.isExact ? '2030 论文预设校准值' : resultYear === 2030 ? '2030 自定义插值' : '2036 压力测试外推';
+        $('unemploymentFoot').textContent = resultYear === 2030 ? '无 AI 基线 3.8%' : '不含需求与政策反馈';
+        $('laborShareFoot').textContent = resultYear === 2030 ? '无 AI 基线 60.0%' : '2036 外推，不是论文结果';
+
+        const capitalShare = 100-o.laborShare;
+        $('laborShareBarText').textContent = fmt(o.laborShare);
+        $('capitalShareBarText').textContent = fmt(capitalShare);
+        $('laborShareBar').style.width = `${clamp(o.laborShare,0,100)}%`;
+        $('capitalShareBar').style.width = `${clamp(capitalShare,0,100)}%`;
+        $('cogDeltaText').textContent = fmt(o.cogWage,true);
+        $('otherDeltaText').textContent = fmt(o.otherWage,true);
+        $('cogWageBar').style.width = `${clamp(50+o.cogWage,4,96)}%`;
+        $('otherWageBar').style.width = `${clamp(50+o.otherWage,4,96)}%`;
+        $('distributionYear').textContent = `${resultYear} 年收入分配与工资分化`;
+
+        let title, desc;
+        if (r.laborSeverity < .24 && r.growthSeverity < .28) {
+          title = '温和变化：宏观增益可见，劳动力冲击有限';
+          desc = 'AI 的能力或采用仍有限，以增强为主；增长抬升但没有越出历史技术扩散的常见范围。';
+        } else if (r.laborSeverity > .78 || r.growthSeverity > .8) {
+          title = '极端变化：增长跃迁与劳动冲击同时放大';
+          desc = 'AI 快速扩散并以自动化为主。总量显著扩大，但知识岗位、工资与劳动收入份额承受非历史常态的压力。';
+        } else {
+          title = '显著变化：增长加速，再配置压力上升';
+          desc = 'AI 进入相当一部分知识任务，自动化多于增强。经济总量更大，但知识岗位与工资承压，资本取得更大份额。';
+        }
+        $('scenarioTitle').textContent = title;
+        $('scenarioDesc').textContent = desc;
+        $('scenarioKicker').textContent = resultYear === 2036 ? '2036 为本工具外推，不是原论文结果' : r.isExact ? `当前参数匹配本工具「${presets[activePreset].label}」预设` : '当前参数为自定义组合 · 输出属于模型插值';
+        $('distributionNote').textContent = o.laborShare < 55
+          ? '增长与分配显著脱钩：资本取得过半收入，知识岗位工资和就业同步承压。总 GDP 上升不能单独代表劳动者境况改善。'
+          : o.cogWage < 0
+            ? '总量增长不等于劳动者同比例受益。当前参数下，资本份额上升，知识岗位工资与其他岗位工资开始分化。'
+            : '当前参数下，增长收益仍以工资和资本共同承接；岗位再配置压力处于相对可管理区间。';
+        drawChart(r);
+      }
+
+      function drawChart(r) {
+        const svg = $('timelineChart');
+        const years = Array.from({length:11},(_,i)=>2026+i);
+        const data = years.map(year => {
+          if (year <= 2030) {
+            const t = smooth((year-2026)/4);
+            return { year, gdp:r.at2030.gdp*t, unemp:(r.at2030.unemp-3.8)*t, labor:(60-r.at2030.laborShare)*t };
+          }
+          const t = smooth((year-2030)/6);
+          return {
+            year,
+            gdp:lerp(r.at2030.gdp,r.at2036.gdp,t),
+            unemp:lerp(r.at2030.unemp-3.8,r.at2036.unemp-3.8,t),
+            labor:lerp(60-r.at2030.laborShare,60-r.at2036.laborShare,t)
+          };
+        });
+        const W=760,H=280,L=42,R=18,T=18,B=34;
+        const max = Math.max(10,...data.flatMap(d=>[d.gdp,d.unemp,d.labor]))*1.08;
+        const x = i => L + i*(W-L-R)/(data.length-1);
+        const y = v => H-B - v*(H-T-B)/max;
+        const path = key => data.map((d,i)=>`${i?'L':'M'} ${x(i).toFixed(1)} ${y(d[key]).toFixed(1)}`).join(' ');
+        const area = `${path('gdp')} L ${x(data.length-1)} ${H-B} L ${L} ${H-B} Z`;
+        let grid='';
+        for(let i=0;i<=4;i++){
+          const val=max*i/4, yy=y(val);
+          grid += `<line class="gridline" x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}"/><text class="axis-label" x="${L-8}" y="${yy+4}" text-anchor="end">${val.toFixed(0)}</text>`;
+        }
+        const ticks = data.map((d,i)=> i%2===0 || d.year===2030 ? `<text class="axis-label" x="${x(i)}" y="${H-10}" text-anchor="middle">${d.year}</text>`:'').join('');
+        const splitX=x(4);
+        svg.innerHTML = `
+          <defs><linearGradient id="gdpGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#62d9ff" stop-opacity=".21"/><stop offset="1" stop-color="#62d9ff" stop-opacity="0"/></linearGradient></defs>
+          ${grid}<path class="area-gdp" d="${area}"/><line class="crosshair" x1="${splitX}" x2="${splitX}" y1="${T}" y2="${H-B}"/>
+          <text class="axis-label" x="${splitX+6}" y="${T+10}">2030 校准边界</text>
+          <path class="line-gdp" d="${path('gdp')}"/><path class="line-unemp" d="${path('unemp')}"/><path class="line-labor" d="${path('labor')}"/>
+          ${ticks}
+          <circle class="dot" cx="${x(4)}" cy="${y(data[4].gdp)}" r="4" fill="#62d9ff"/><circle class="dot" cx="${x(10)}" cy="${y(data[10].gdp)}" r="4" fill="#62d9ff"/>
+        `;
+      }
+
+      function refreshLabels() {
+        const v=read();
+        $('capabilityOut').textContent=`${v.capability}%`;
+        $('adoptionOut').textContent=`${v.adoption}%`;
+        $('productivityOut').textContent=`${v.productivity}%`;
+        $('automationOut').textContent=`${v.automation}%`;
+        $('reinstatementOut').textContent=`${v.reinstatement}%`;
+        $('reemploymentOut').textContent=`${v.reemployment} 个月`;
+        $('momentumOut').textContent=`${v.momentum}%`;
+      }
+
+      function detectPreset() {
+        activePreset = null;
+        const v=read();
+        for (const [name,p] of Object.entries(presets)) {
+          if (presetKeys.every(k=>v[k]===p[k])) activePreset=name;
+        }
+        document.querySelectorAll('.preset').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preset===activePreset)));
+      }
+
+      document.querySelectorAll('.preset').forEach(button => button.addEventListener('click',() => {
+        const p=presets[button.dataset.preset];
+        activePreset=button.dataset.preset;
+        presetKeys.forEach(k=>$(k).value=p[k]);
+        refreshLabels(); detectPreset(); updateOutputs();
+      }));
+      inputs.forEach(id => $(id).addEventListener('input',() => { refreshLabels(); if(id!=='momentum') detectPreset(); updateOutputs(); }));
+      document.querySelectorAll('.year-button[data-year]').forEach(button => button.addEventListener('click',() => {
+        resultYear=Number(button.dataset.year);
+        document.querySelectorAll('.year-button[data-year]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+        updateOutputs();
+      }));
+      $('exportScenario').addEventListener('click', () => {
+        const inputs = read();
+        const data = { schemaVersion: 1, modelVersion: '1.1.0', selectedYear: resultYear, inputs, results: calculate(inputs) };
+        const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + '\n'], {type:'application/json'}));
+        const link = document.createElement('a');
+        link.href = url; link.download = 'labor-scenario.json';
+        link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+      refreshLabels(); detectPreset(); updateOutputs();
+    })();
+  </script>
+</body>
+</html>
