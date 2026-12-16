@@ -1,3 +1,20 @@
+# Labor Market Scenario Explorer (2026–2036)
+
+A browser-based tool for exploring how different assumptions about AI adoption and automation affect U.S. output, unemployment, wages, and the labor share of income. It runs locally with no account, API key, or dependencies. **It compares scenarios; it does not forecast which one will occur.** The interface is in Chinese; the controls needed to reproduce the example are translated below.
+
+## Quick start and reproducibility
+
+1. Download or clone the repository, then open `index.html` in a browser.
+2. Select **Substantial** (「显著」) and **2030**. Confirm that GDP is **8.3% above the no-AI path**, the unemployment rate is **4.6%**, and labor's share of income is **56.1%**.
+3. Change a slider, then select **Export scenario JSON** (「导出情景 JSON」). The export records the inputs, model version, selected year, and results for both 2030 and 2036. See [an example export](tests/example-scenario.json).
+4. With Node.js 18 or newer, run `node --test tests/model.test.cjs` to reproduce the reference outputs and check interpolation continuity and deterministic results. No dependency installation is needed.
+
+The three reference scenarios use selected 2030 outputs from [Korinek et al., Table 3](https://assets.claude.com/cf58f84d46a4a76bf5a5b039ac695fba6b80041c.pdf). Custom settings use this project's own interpolation; the 2031–2036 paths are illustrative extensions, not results from the paper. This is not an official Anthropic implementation.
+
+Licensed under the [MIT License](LICENSE).
+
+---
+
 # 2026–2036 劳动力市场与经济情景探索器
 **Labor Market Scenario Explorer** · Interactive, local-first scenario explorer for AI diffusion and the U.S. economy.
 
